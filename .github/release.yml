@@ -1,0 +1,13 @@
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+  categories:
+    - title: 新功能 / Features
+      labels: [enhancement, feature]
+    - title: 修复 / Fixes
+      labels: [bug, fix]
+    - title: 性能 / Performance
+      labels: [performance]
+    - title: 其他变更 / Other changes
+      labels: ['*']

@@ -65,9 +65,8 @@ class GpuStore: ObservableObject, Refreshable {
     @objc func refresh() {
         guard
             componentsStore.activeComponents.contains(.GPU)
-            || menuComponentsStore.activeComponents.contains(.GPU)
+            || (SharedStore.ui.menuOpened && menuComponentsStore.activeComponents.contains(.GPU))
         else {
-            usageHistory = []
             return
         }
 

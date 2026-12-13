@@ -48,3 +48,15 @@ Carthage/Build/
 BuildTools/.build
 BuildTools/.swiftpm
 
+# Local outputs and signing material
+/.build/
+/dist/
+__pycache__/
+*.app/
+*.zip
+*.p12
+*.p8
+*.key
+*.provisionprofile
+.env
+.env.*

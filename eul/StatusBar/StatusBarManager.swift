@@ -21,6 +21,7 @@ class StatusBarManager {
     private var fontDesignCancellable: AnyCancellable?
     private var appearanceModeCancellable: AnyCancellable?
     private let item = StatusBarItem()
+    var visibleWidth: CGFloat { item.visibleWidth }
 
     init() {
         // w/o the delay items will have a chance of not appearing

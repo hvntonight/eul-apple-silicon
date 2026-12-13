@@ -1,115 +1,45 @@
-<p align="center">
-  <img src="https://user-images.githubusercontent.com/14722250/93017676-1a009c00-f5fd-11ea-9b8e-c69c2cd4fa89.png" height=64 />
-</p>
+# eul for Apple Silicon
 
-# eul
+面向 Apple 芯片 Mac 的轻量菜单栏监控工具。基于 [gao-sun/eul](https://github.com/gao-sun/eul) 的独立分支，保留原有 SwiftUI 界面，专注于本机监控。
 
-![Preview](https://user-images.githubusercontent.com/14722250/105626766-f718ab00-5e6c-11eb-9761-661ff85c8faf.jpg)
+[下载最新版本](https://github.com/hvntonight/eul-apple-silicon/releases/latest) · [发布记录](https://github.com/hvntonight/eul-apple-silicon/releases) · [反馈问题](https://github.com/hvntonight/eul-apple-silicon/issues) · [MIT 许可证](LICENSE)
 
-## Highlights
+**Apple Silicon · macOS 13+ · arm64 only**
 
-- Dark Mode compatible
-- Big Sur widgets out of the box
-- Bluetooth battery level
-- Written in SwiftUI (as much as possible)
+## 使用
 
-## OS Requirement
+1. 从 Releases 下载文件名以 `-macos-arm64.zip` 结尾的安装包，而不是自动生成的 Source code。可同时下载 `SHA256SUMS.txt`，在同一目录运行 `shasum -a 256 -c SHA256SUMS.txt` 核对文件。
+2. 解压，将 `eul.app` 放进「应用程序」后打开。建议先退出其他版本的 eul，避免同时显示多组监控数字。
+3. 点击菜单栏中的监控数字查看详情。需要自动启动时，在 **偏好设置 → 通用 → 登录时启动** 中开启。默认不注册登录项。
 
-macOS 10.15 minimum for SwiftUI support
+预编译版本使用本地临时签名（ad hoc），没有 Developer ID 签名，也没有经过 Apple 公证。macOS 可能阻止直接打开。若不信任下载的二进制文件，建议检查源码后自行编译，不需要关闭系统安全保护。
 
-## Installation
+## 与上游版本的区别
 
-### Download
+- 默认显示 CPU 占用率和温度、内存占用率、实时上下行速度。展开菜单可查看 GPU 和可用的风扇数据。
+- 默认每 5 秒采样。显示器休眠时暂停，唤醒后恢复。系统和网络采样间隔可分别调整，最长 15 秒。
+- 用系统接口读取 64 位网络计数器；常规采样不再反复启动命令行程序。进程排行默认关闭，按需启用会增加开销。
+- 主程序不包含桌面小组件、联网更新器或远程监控服务。使用系统登录项，不需要独立启动助手。
 
-Download the [latest release](https://github.com/gao-sun/eul/releases/latest/download/eul.app.zip) directly and drag `.app` file into your `Application` folder.
+在 M4 Mac mini 上进行了运行验证。温度为可读取的相关传感器的均值，不是最高核心温度。不同机型及系统版本提供的传感器可能不同；无风扇机型没有转速数据。不支持 Intel Mac。
 
-### Homebrew Cask
+## 从源码构建
+
+需要 Apple Silicon Mac、完整的 Xcode 及 Python 3。首次构建会下载锁定版本的 Swift 包。
 
 ```bash
-brew install --cask eul
+git clone https://github.com/hvntonight/eul-apple-silicon.git
+cd eul-apple-silicon
+bash Local/build.sh
+open .build/DerivedData/Build/Products/Release/eul.app
 ```
 
-### App Store
+脚本运行回归检查和网络计数器测试，验证 arm64 架构及签名。不会自动安装、替换应用或更改登录项。可用 `EUL_BUILD_DIR` 指定构建目录。运行测试和打包见 [维护说明](Local/README.md)。
 
-Search `eul` or [click here](https://apps.apple.com/us/app/eul/id1537133867) to view in App Store.
+## 来源与许可
 
-Note:
+本项目基于 [gao-sun/eul 的提交 b5c3bd0](https://github.com/gao-sun/eul/commit/b5c3bd0a5be2679ca7e22da676be5ac73e300f4a)，是社区维护的衍生版本，并非上游官方发行版。感谢 Gao Sun、原项目贡献者和依赖库作者。保留上游 [MIT 许可证](LICENSE) 与 [SMCKit 许可](Notices/SMCKit.txt)，分发包中的 `Notices/` 包含第三方许可。
 
-1. Some features are disabled due to the removal of all SMC calls.
-2. The version is out-dated.
+---
 
-### Release Notes
-
-[Click here](https://github.com/gao-sun/eul/releases/latest) to browse our latest release notes.
-
-## Contributors
-
-<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
-<!-- prettier-ignore-start -->
-<!-- markdownlint-disable -->
-<table>
-  <tr>
-    <td align="center"><a href="https://github.com/XaoflySho"><img src="https://avatars3.githubusercontent.com/u/13835089?v=4?s=48" width="48px;" alt=""/><br /><sub><b>XaoflySho</b></sub></a><br /><a href="https://github.com/gao-sun/eul/commits?author=XaoflySho" title="Code">💻</a></td>
-    <td align="center"><a href="https://github.com/akeschmidi"><img src="https://avatars1.githubusercontent.com/u/10963753?v=4?s=48" width="48px;" alt=""/><br /><sub><b>akeschmidi</b></sub></a><br /><a href="#translation-akeschmidi" title="Translation">🌍</a></td>
-    <td align="center"><a href="http://artkost.ru/"><img src="https://avatars2.githubusercontent.com/u/62051?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Nikolay Kostyurin</b></sub></a><br /><a href="#translation-JiLiZART" title="Translation">🌍</a></td>
-    <td align="center"><a href="http://jesusm.github.io/"><img src="https://avatars3.githubusercontent.com/u/752469?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Jesus</b></sub></a><br /><a href="#translation-JesusM" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/kant"><img src="https://avatars1.githubusercontent.com/u/32717?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Darío Hereñú</b></sub></a><br /><a href="#translation-kant" title="Translation">🌍</a></td>
-    <td align="center"><a href="http://opensource.generali-cloud.net/"><img src="https://avatars2.githubusercontent.com/u/25303664?v=4?s=48" width="48px;" alt=""/><br /><sub><b>R. Fuehrer</b></sub></a><br /><a href="#translation-rfuehrer" title="Translation">🌍</a></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="https://github.com/jorgeclaro"><img src="https://avatars2.githubusercontent.com/u/10659042?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Jorge Claro</b></sub></a><br /><a href="#translation-jorgeclaro" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://medium.com/@zorig"><img src="https://avatars0.githubusercontent.com/u/1277672?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Zorig</b></sub></a><br /><a href="#translation-Zorig" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/lill74"><img src="https://avatars2.githubusercontent.com/u/12353597?v=4?s=48" width="48px;" alt=""/><br /><sub><b>lill74</b></sub></a><br /><a href="#translation-lill74" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/strafe"><img src="https://avatars0.githubusercontent.com/u/15663890?v=4?s=48" width="48px;" alt=""/><br /><sub><b>strafe</b></sub></a><br /><a href="#translation-strafe" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/AndyH0ng"><img src="https://avatars0.githubusercontent.com/u/60703412?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Andy Hong</b></sub></a><br /><a href="#translation-AndyH0ng" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://treastrain.jp/"><img src="https://avatars2.githubusercontent.com/u/13805382?v=4?s=48" width="48px;" alt=""/><br /><sub><b>treastrain / Tanaka Ryoga</b></sub></a><br /><a href="#translation-treastrain" title="Translation">🌍</a></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="https://github.com/baptistecdr"><img src="https://avatars3.githubusercontent.com/u/11665396?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Baptiste C.</b></sub></a><br /><a href="#translation-baptistecdr" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/b3z"><img src="https://avatars2.githubusercontent.com/u/47346598?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Luca</b></sub></a><br /><a href="#translation-b3z" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/40uf411"><img src="https://avatars0.githubusercontent.com/u/29804103?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Ali AOUF &#124; علي عوف</b></sub></a><br /><a href="#translation-40uf411" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/sboh1214"><img src="https://avatars0.githubusercontent.com/u/30364442?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Seungbin Oh</b></sub></a><br /><a href="#translation-sboh1214" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/nrudnyk"><img src="https://avatars.githubusercontent.com/u/20221382?v=4?s=48" width="48px;" alt=""/><br /><sub><b>nrudnyk</b></sub></a><br /><a href="#translation-nrudnyk" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/kawarimidoll"><img src="https://avatars.githubusercontent.com/u/8146876?v=4?s=48" width="48px;" alt=""/><br /><sub><b>カワリミ人形</b></sub></a><br /><a href="https://github.com/gao-sun/eul/commits?author=kawarimidoll" title="Documentation">📖</a></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="https://github.com/ivyjsgit"><img src="https://avatars.githubusercontent.com/u/34287279?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Ivy Jackson</b></sub></a><br /><a href="https://github.com/gao-sun/eul/commits?author=ivyjsgit" title="Code">💻</a></td>
-    <td align="center"><a href="https://github.com/J-rg"><img src="https://avatars.githubusercontent.com/u/4042863?v=4?s=48" width="48px;" alt=""/><br /><sub><b>J-rg</b></sub></a><br /><a href="#translation-J-rg" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/jevonmao"><img src="https://avatars.githubusercontent.com/u/64660730?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Jevon Mao</b></sub></a><br /><a href="https://github.com/gao-sun/eul/commits?author=jevonmao" title="Code">💻</a></td>
-    <td align="center"><a href="https://github.com/Tekrific"><img src="https://avatars.githubusercontent.com/u/68393566?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Tekrific</b></sub></a><br /><a href="#translation-Tekrific" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/nebeker"><img src="https://avatars.githubusercontent.com/u/8558191?v=4?s=48" width="48px;" alt=""/><br /><sub><b>nebeker</b></sub></a><br /><a href="#translation-nebeker" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/DMNerd"><img src="https://avatars.githubusercontent.com/u/7889445?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Adam</b></sub></a><br /><a href="#translation-DMNerd" title="Translation">🌍</a></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="https://github.com/stosumarte"><img src="https://avatars.githubusercontent.com/u/64950825?v=4?s=48" width="48px;" alt=""/><br /><sub><b>stosumarte</b></sub></a><br /><a href="#translation-stosumarte" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/gnehs"><img src="https://avatars.githubusercontent.com/u/16719720?v=4?s=48" width="48px;" alt=""/><br /><sub><b>gnehs</b></sub></a><br /><a href="#translation-gnehs" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/Animenosekai"><img src="https://avatars.githubusercontent.com/u/40539549?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Animenosekai</b></sub></a><br /><a href="#translation-Animenosekai" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/soewaiyanmyowin"><img src="https://avatars.githubusercontent.com/u/38293630?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Soe Wai Yan Myo Win</b></sub></a><br /><a href="#translation-soewaiyanmyowin" title="Translation">🌍</a></td>
-    <td align="center"><a href="http://www.studio83.cz/"><img src="https://avatars.githubusercontent.com/u/9982805?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Vojtěch Kaizr</b></sub></a><br /><a href="#translation-wojtishek" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/thewqer"><img src="https://avatars.githubusercontent.com/u/64782240?v=4?s=48" width="48px;" alt=""/><br /><sub><b>wqer</b></sub></a><br /><a href="#translation-thewqer" title="Translation">🌍</a></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="https://github.com/sn0wmem0ry"><img src="https://avatars.githubusercontent.com/u/84455611?v=4?s=48" width="48px;" alt=""/><br /><sub><b>sn0wmem0ry</b></sub></a><br /><a href="#translation-sn0wmem0ry" title="Translation">🌍</a></td>
-    <td align="center"><a href="https://github.com/daimajia"><img src="https://avatars.githubusercontent.com/u/2503423?v=4?s=48" width="48px;" alt=""/><br /><sub><b>代码家</b></sub></a><br /><a href="https://github.com/gao-sun/eul/commits?author=daimajia" title="Code">💻</a></td>
-    <td align="center"><a href="https://github.com/bitigchi"><img src="https://avatars.githubusercontent.com/u/2769571?v=4?s=48" width="48px;" alt=""/><br /><sub><b>Emir Sarı</b></sub></a><br /><a href="#translation-bitigchi" title="Translation">🌍</a></td>
-  </tr>
-</table>
-
-<!-- markdownlint-restore -->
-<!-- prettier-ignore-end -->
-
-<!-- ALL-CONTRIBUTORS-LIST:END -->
-
-## Language Support
-
-```swift
-let languages = [
-  "简体中文", "English", "Arabic",
-  "Deutsch", "Русский", "Español",
-  "Português", "Монгол", "한국어",
-  "日本語", "Français", "Українська",
-  "Svenska", "Čeština", "Italiano",
-  "繁體中文", "မြန်မာဘာသာ", "Magyar",
-  "ไทย", "Türkçe"
-];
-```
+**English** · A lightweight, local-only macOS menu bar monitor for Apple Silicon. Download the arm64 ZIP from [Releases](https://github.com/hvntonight/eul-apple-silicon/releases/latest) or build with `bash Local/build.sh`. Requires macOS 13 or later. Binaries are ad hoc signed, not notarized. Sensor availability varies by model. This is an independent fork of gao-sun/eul.

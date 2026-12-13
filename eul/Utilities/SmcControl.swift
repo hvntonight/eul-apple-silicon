@@ -13,38 +13,54 @@ import SwiftyJSON
 class SmcControl: Refreshable {
     static var shared = SmcControl()
 
-    var sensors: [TemperatureData] = []
+    private var cpuKeys = [SMCKey]()
+    private var gpuKeys = [SMCKey]()
+    private var opened = false
+    private(set) var cpuDieTemperature: Double?
     var fans: [FanData] = []
     var tempUnit: TemperatureUnit = .celius
-    var cpuDieTemperature: Double? {
-        sensors.first(where: { $0.sensor.name == "CPU_0_DIE" })?.temp
+
+    // Only cache keys whose reported type matches an Apple Silicon Float.
+    private static func floatKeys(_ names: [String]) -> [SMCKey] {
+        names.compactMap { name in
+            let code = FourCharCode(fromString: name)
+            guard let info = try? SMCKit.keyInformation(code), info == DataTypes.FLT else { return nil }
+            return SMCKey(code: code, info: info)
+        }
     }
 
-    var cpuProximityTemperature: Double? {
-        sensors.first(where: { $0.sensor.name == "CPU_0_PROXIMITY" })?.temp
+    private func temperature(_ keys: [SMCKey]) -> Double? {
+        let values = keys.compactMap { key -> Double? in
+            guard let bytes = try? SMCKit.readData(key) else { return nil }
+            let value = Double(withUnsafeBytes(of: bytes) { $0.loadUnaligned(as: Float.self) })
+            return value.isFinite && (1...125).contains(value) ? value : nil
+        }
+        guard !values.isEmpty else { return nil }
+        let celsius = values.reduce(0, +) / Double(values.count)
+        switch tempUnit {
+        case .celius: return celsius
+        case .fahrenheit: return TemperatureUnit.toFahrenheit(celsius)
+        case .kelvin: return TemperatureUnit.toKelvin(celsius)
+        }
     }
 
-    var gpuProximityTemperature: Double? {
-        sensors.first(where: { $0.sensor.name == "GPU_0_PROXIMITY" })?.temp
-    }
-
-    var memoryProximityTemperature: Double? {
-        sensors.first(where: { $0.sensor.name == "MEM_SLOTS_PROXIMITY" })?.temp
-    }
+    var gpuProximityTemperature: Double? { temperature(gpuKeys) }
 
     var isFanValid: Bool {
         fans.count > 0
     }
 
     func formatTemp(_ value: Double) -> String {
-        String(format: "%.0f°\(tempUnit == .celius ? "C" : "F")", value)
+        value.formatTemp(unit: tempUnit)
     }
 
     init() {
         do {
             try SMCKit.open()
-            sensors = try SMCKit.allKnownTemperatureSensors().map { .init(sensor: $0) }
-            fans = try (0..<SMCKit.fanCount()).map { FanData(
+            opened = true
+            cpuKeys = Self.floatKeys(["Tp01", "Tp05", "Tp09", "Tp0D", "Te05", "Te0L", "Te0P"])
+            gpuKeys = Self.floatKeys(["Tg0f", "Tg0j", "Tg0b"])
+            fans = try (0..<min(10, SMCKit.fanCount())).map { FanData(
                 id: $0,
                 minSpeed: try? SMCKit.fanMinSpeed($0),
                 maxSpeed: try? SMCKit.fanMaxSpeed($0)
@@ -63,18 +79,11 @@ class SmcControl: Refreshable {
     }
 
     func close() {
-        SMCKit.close()
+        if opened { SMCKit.close(); opened = false }
     }
 
     @objc func refresh() {
-        for sensor in sensors {
-            do {
-                sensor.temp = try SMCKit.temperature(sensor.sensor.code, unit: tempUnit)
-            } catch {
-                sensor.temp = 0
-                print("error while getting temperature", error)
-            }
-        }
+        cpuDieTemperature = temperature(cpuKeys)
         fans = fans.map {
             FanData(
                 id: $0.id,

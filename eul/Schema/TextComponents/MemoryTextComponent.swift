@@ -17,6 +17,6 @@ enum MemoryTextComponent: String, CaseIterable, JSONCodabble, LocalizedTextCompo
     case temperature
 
     static var defaultComponents: [Self] {
-        [.free, .usage]
+        [.usagePercentage]
     }
 }

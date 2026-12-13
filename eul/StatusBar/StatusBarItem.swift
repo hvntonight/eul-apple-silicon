@@ -28,6 +28,11 @@ class StatusBarItem: NSObject, NSMenuDelegate {
     private var visibilityTimer: Timer?
     private var statusBarSizeChanged = 0
 
+    var visibleWidth: CGFloat {
+        guard item.isVisible, let window = item.button?.window, window.occlusionState.contains(.visible) else { return 0 }
+        return item.button?.bounds.width ?? 0
+    }
+
     var isVisible: Bool {
         get { item.isVisible }
         set {
@@ -60,6 +65,8 @@ class StatusBarItem: NSObject, NSMenuDelegate {
     func menuWillOpen(_ menu: NSMenu) {
         SharedStore.ui.menuWidth = menu.size.width
         SharedStore.ui.menuOpened = true
+        SharedStore.gpu.refresh()
+        SharedStore.disk.refresh()
     }
 
     func menuDidClose(_: NSMenu) {

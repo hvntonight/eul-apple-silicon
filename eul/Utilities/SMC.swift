@@ -197,7 +197,8 @@ public struct SMCParamStruct {
 
     public struct SMCKeyInfoData {
         /// How many bytes written to SMCParamStruct.bytes
-        var dataSize: IOByteCount = 0
+        // The SMC wire field is 32-bit even on arm64 (IOByteCount is 64-bit).
+        var dataSize: UInt32 = 0
 
         /// Type of data written to SMCParamStruct.bytes. This lets us know how
         /// to interpret it (translate it to human readable)
@@ -304,7 +305,7 @@ public enum SMCKit {
     /// Open connection to the SMC driver. This must be done first before any
     /// other calls
     public static func open() throws {
-        let service = IOServiceGetMatchingService(kIOMasterPortDefault,
+        let service = IOServiceGetMatchingService(kIOMainPortDefault,
                                                   IOServiceMatching("AppleSMC"))
 
         if service == 0 { throw SMCError.driverNotFound }
@@ -355,7 +356,7 @@ public enum SMCKit {
         var inputStruct = SMCParamStruct()
 
         inputStruct.key = key.code
-        inputStruct.keyInfo.dataSize = IOByteCount(UInt32(key.info.size))
+        inputStruct.keyInfo.dataSize = key.info.size
         inputStruct.data8 = SMCParamStruct.Selector.kSMCReadKey.rawValue
 
         let outputStruct = try callDriver(&inputStruct)
@@ -369,7 +370,7 @@ public enum SMCKit {
 
         inputStruct.key = key.code
         inputStruct.bytes = data
-        inputStruct.keyInfo.dataSize = IOByteCount(UInt32(key.info.size))
+        inputStruct.keyInfo.dataSize = key.info.size
         inputStruct.data8 = SMCParamStruct.Selector.kSMCWriteKey.rawValue
 
         _ = try callDriver(&inputStruct)
@@ -380,7 +381,12 @@ public enum SMCKit {
                                   selector: SMCParamStruct.Selector = .kSMCHandleYPCEvent)
         throws -> SMCParamStruct
     {
-        assert(MemoryLayout<SMCParamStruct>.stride == 80, "SMCParamStruct size is != 80")
+        guard MemoryLayout<SMCParamStruct>.stride == 80,
+              MemoryLayout<SMCParamStruct>.offset(of: \.keyInfo) == 28,
+              MemoryLayout<SMCParamStruct>.offset(of: \.result) == 40,
+              MemoryLayout<SMCParamStruct>.offset(of: \.bytes) == 48 else {
+            throw SMCError.failedToOpen
+        }
 
         var outputStruct = SMCParamStruct()
         let inputStructSize = MemoryLayout<SMCParamStruct>.stride
@@ -678,23 +684,14 @@ public extension SMCKit {
     }
 
     private static func decodeData(with code: String) throws -> Int {
-        do {
-            let key = SMCKey(
-                code: FourCharCode(fromString: code),
-                info: DataTypes.FPE2
-            )
-
-            let data = try readData(key)
-            return Int(fromFPE2: (data.0, data.1))
-        } catch SMCError.unknown(kIOReturn: 0, SMCResult: 135) {
-            let key = SMCKey(
-                code: FourCharCode(fromString: code),
-                info: DataTypes.FLT
-            )
-
-            let data = try readData(key)
-            return Int(fromFLT: (data.0, data.1, data.2, data.3))
-        }
+        let id = FourCharCode(fromString: code)
+        let info = try keyInformation(id)
+        guard info == DataTypes.FLT || info == DataTypes.FPE2 else { throw SMCError.keyNotFound(code: code) }
+        let data = try readData(SMCKey(code: id, info: info))
+        if info == DataTypes.FPE2 { return Int(fromFPE2: (data.0, data.1)) }
+        let rpm = withUnsafeBytes(of: data) { $0.loadUnaligned(as: Float.self) }
+        guard rpm.isFinite, (0...30000).contains(rpm) else { throw SMCError.keyNotFound(code: code) }
+        return Int(rpm.rounded())
     }
 
     static func fanCurrentSpeed(_ id: Int) throws -> Int {

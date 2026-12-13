@@ -70,7 +70,7 @@ enum EulComponent: String, CaseIterable, Identifiable, Codable, JSONCodabble, Lo
     }
 
     static var defaultComponents: [EulComponent] {
-        allCases.filter { ![.Disk, .GPU].contains($0) }
+        [.CPU, .Memory, .Network]
     }
 }
 

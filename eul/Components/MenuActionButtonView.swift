@@ -27,7 +27,7 @@ struct MenuActionButtonView: View {
             .foregroundColor(isOnHover ? .primary : .secondary)
             .contentShape(Rectangle())
             .toolTip(toolTip?.localized(), isVisible: isOnHover)
-            .animation(.none)
+            .transaction { $0.animation = nil }
             .onHover(perform: { hovering in
                 if hovering {
                     uiStore.hoveringID = id

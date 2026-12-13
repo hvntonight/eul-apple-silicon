@@ -24,7 +24,7 @@ struct MenuActionTextView: View {
             .font(.system(size: 11, weight: .regular))
             .foregroundColor(isOnHover ? .primary : .secondary)
             .contentShape(Rectangle())
-            .animation(.none)
+            .transaction { $0.animation = nil }
             .onHover(perform: { hovering in
                 if hovering {
                     uiStore.hoveringID = id

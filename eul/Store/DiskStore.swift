@@ -68,7 +68,7 @@ class DiskStore: ObservableObject, Refreshable {
     @objc func refresh() {
         guard
             componentsStore.activeComponents.contains(.Disk)
-            || menuComponentsStore.activeComponents.contains(.Disk)
+            || (SharedStore.ui.menuOpened && menuComponentsStore.activeComponents.contains(.Disk))
         else {
             return
         }

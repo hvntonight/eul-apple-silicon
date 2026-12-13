@@ -47,6 +47,7 @@ class BluetoothStore: NSObject, ObservableObject {
     }
 
     func fetch() {
+        if cbCenteralManager == nil { cbCenteralManager = CBCentralManager(delegate: self, queue: nil) }
         readPlist()
 
         let connectedDevices: [BluetoothDevice] = IOBluetoothDevice.pairedDevices()?.compactMap {
@@ -96,10 +97,6 @@ class BluetoothStore: NSObject, ObservableObject {
         }
     }
 
-    override init() {
-        super.init()
-        cbCenteralManager = CBCentralManager(delegate: self, queue: nil)
-    }
 }
 
 extension BluetoothStore: CBCentralManagerDelegate {

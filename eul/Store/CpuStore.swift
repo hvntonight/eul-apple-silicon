@@ -9,16 +9,11 @@
 import Foundation
 import SharedLibrary
 import SystemKit
-import WidgetKit
 
 class CpuStore: ObservableObject, Refreshable {
     @Published var temp: Double?
     @Published var usageCPU: (system: Double, user: Double, idle: Double, nice: Double)?
     @Published var loadAverage: [Double]?
-    @Published var physicalCores = 0
-    @Published var logicalCores = 0
-    @Published var upTime: (days: Int, hrs: Int, mins: Int, secs: Int)?
-    @Published var thermalLevel: System.ThermalLevel = .Unknown
     @Published var usageHistory: [Double] = []
 
     var loadAverage1MinString: String {
@@ -54,13 +49,6 @@ class CpuStore: ObservableObject, Refreshable {
         return String(format: "%.2f", value)
     }
 
-    private func getInfo() {
-        physicalCores = System.physicalCores()
-        logicalCores = System.logicalCores()
-        upTime = System.uptime()
-        thermalLevel = System.thermalLevel()
-    }
-
     private func getUsage() {
         let usage = Info.system.usageCPU()
         usageCPU = usage
@@ -69,28 +57,12 @@ class CpuStore: ObservableObject, Refreshable {
     }
 
     private func getTemp() {
-        temp = (SmcControl.shared.cpuDieTemperature ?? 0) > 0
-            ? SmcControl.shared.cpuDieTemperature
-            : SmcControl.shared.cpuProximityTemperature
+        temp = SmcControl.shared.cpuDieTemperature
     }
 
     @objc func refresh() {
-        getInfo()
         getUsage()
         getTemp()
-        writeToContainer()
-    }
-
-    func writeToContainer() {
-        Container.set(CpuEntry(
-            temp: temp,
-            usageSystem: usageCPU?.system,
-            usageUser: usageCPU?.user,
-            usageNice: usageCPU?.nice
-        ))
-        if #available(OSX 11, *) {
-            WidgetCenter.shared.reloadTimelines(ofKind: CpuEntry.kind)
-        }
     }
 
     init() {
